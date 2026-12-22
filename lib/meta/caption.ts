@@ -3,7 +3,7 @@ import { INSTAGRAM_HANDLE, WHATSAPP_DISPLAY } from "@/lib/constants";
 
 function toHashtag(label: string): string {
   // Strip accents (Perfumería -> Perfumeria) without relying on a literal
-  // combining-marks regex range — see CatalogClient.tsx's normalize() for
+  // combining-marks regex range — see normalizeText() in lib/catalog-filter.ts for
   // why that's worth avoiding.
   const stripped = label
     .normalize("NFD")

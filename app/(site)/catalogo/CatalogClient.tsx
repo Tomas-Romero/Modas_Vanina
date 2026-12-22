@@ -6,22 +6,9 @@ import { CategoryFilterChips } from "@/components/catalog/CategoryFilterChips";
 import { SearchBox } from "@/components/catalog/SearchBox";
 import { ProductGrid } from "@/components/catalog/ProductGrid";
 import { ProductSheet } from "@/components/catalog/ProductSheet";
+import { filterProducts } from "@/lib/catalog-filter";
 import { useProductSheetParam } from "@/lib/hooks/useProductSheetParam";
 import type { Category, Product } from "@/lib/types";
-
-function normalize(text: string): string {
-  // Strip combining diacritical marks (U+0300–U+036F) after NFD
-  // decomposition so "café" and "cafe" match the same search query.
-  return text
-    .toLowerCase()
-    .normalize("NFD")
-    .split("")
-    .filter((ch) => {
-      const code = ch.codePointAt(0) ?? 0;
-      return code < 0x0300 || code > 0x036f;
-    })
-    .join("");
-}
 
 export function CatalogClient({ products }: { products: Product[] }) {
   const searchParams = useSearchParams();
@@ -30,14 +17,10 @@ export function CatalogClient({ products }: { products: Product[] }) {
   const [search, setSearch] = useState("");
   const { productId, open, close } = useProductSheetParam();
 
-  const filtered = useMemo(() => {
-    const query = normalize(search.trim());
-    return products.filter((p) => {
-      const matchesCategory = category === "todas" || p.category === category;
-      const matchesSearch = !query || normalize(p.name).includes(query);
-      return matchesCategory && matchesSearch;
-    });
-  }, [products, category, search]);
+  const filtered = useMemo(
+    () => filterProducts(products, category, search),
+    [products, category, search],
+  );
 
   const activeProduct = products.find((p) => p.id === productId) ?? null;
 
